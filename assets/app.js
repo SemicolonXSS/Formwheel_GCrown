@@ -115,8 +115,8 @@ let lastCrownSnapshot = null;
 
 function normalizeSettings(settings={}){
   return {
-    boardSize:Math.min(7,Math.max(5,Number(settings.boardSize)||5)),
-    maxActions:Math.min(100,Math.max(10,Number(settings.maxActions)||30)),
+    boardSize:Math.min(7,Math.max(5,Math.round(Number(settings.boardSize)||5))),
+    maxActions:Math.min(100,Math.max(10,Math.round(Number(settings.maxActions)||30))),
     bonus:settings.bonus!==false,
     trap:settings.trap!==false,
     teleport:settings.teleport!==false,
@@ -446,7 +446,7 @@ function chooseAiMove(state,index){
       if(!isOccupiedByOther(state.players,index,tx,ty)){ x=tx; y=ty; }
     }
     const dist=Math.abs(x-target.x)+Math.abs(y-target.y);
-    if(difficulty === "normal") return holder===ai ? 0 : -dist;
+    if(difficulty === "normal") return holder===ai ? Math.min(...state.players.filter((_,i)=>i!==index).map(p=>Math.abs(x-p.x)+Math.abs(y-p.y))) : -dist;
     let score = holder===ai ? Math.min(...state.players.filter((_,i)=>i!==index).map(p=>Math.abs(x-p.x)+Math.abs(y-p.y)))*3 : -dist*4;
     if(holder && holder!==ai && dist===1) score+=holder.shield?10:50;
     if(!holder && dist===0) score+=60;
@@ -774,10 +774,13 @@ function renderBoard(state){
         document.createElement("button");
 
       cell.className="cell";
+      cell.type="button";
       cell.dataset.x = x;
       cell.dataset.y = y;
 
       const type=getTile(x,y,state.settings);
+      const occupant=state.players.find(p=>!p.left&&p.x===x&&p.y===y);
+      cell.setAttribute("aria-label",`${y+1}행 ${x+1}열 · ${tileEmoji(type)||"일반"}${occupant?" · "+occupant.name:""}${state.crownHolder===null&&x===state.crownX&&y===state.crownY?" · 왕관":""}`);
 
       if(type!=="normal"){
         cell.classList.add(type);
@@ -1570,5 +1573,12 @@ window.passTurn = ()=>{
   finishTurn(state);renderGame(state);
   if(isGameFinished(state)) finishGame(state);else aiTimer=setTimeout(aiTurn,450);
 };
+document.addEventListener("keydown",event=>{
+  if(event.repeat||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.target.closest("input,textarea,select,button,a,[contenteditable]"))return;
+  if(!document.getElementById("gameScreen").classList.contains("active"))return;
+  const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(!Object.hasOwn(directions,event.key))return;
+  event.preventDefault();window.movePlayer(...directions[event.key]);
+});
 initFirebase();
 
