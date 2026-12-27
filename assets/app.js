@@ -1,4 +1,4 @@
-let db, ref, get, onValue, runTransaction;
+let db, ref, get, onValue, runTransaction, authenticatedUid;
 let firebaseReady = false;
 let connected = false;
 let busy = false;
@@ -25,26 +25,29 @@ function requireOnline(){
 }
 async function initFirebase(){
   try {
-    const [appSdk, sdk] = await Promise.all([
+    const [appSdk, sdk, authSdk] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js")
+      import("https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js"),
+      import("https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js")
     ]);
     ({ref, get, onValue, runTransaction} = sdk);
-    db = sdk.getDatabase(appSdk.initializeApp(firebaseConfig));
+    const app=appSdk.initializeApp(firebaseConfig);
+    const auth=authSdk.getAuth(app);await auth.authStateReady();authenticatedUid=auth.currentUser?.uid||(await authSdk.signInAnonymously(auth)).user.uid;
+    db = sdk.getDatabase(app);
     firebaseReady = true;
     onValue(ref(db, ".info/connected"), snap=>{
       connected = snap.val() === true;
       connectionStatus(connected ? "🟢 Firebase 연결됨" : "🔄 Firebase 재연결 중… · Solo는 계속 사용할 수 있습니다.");
     }, reportError);
     let session;
-    try { session = JSON.parse(sessionStorage.getItem("gcrownSession") || "null"); } catch {}
-    if(session && /^\d{4}$/.test(session.code) && session.playerId){
-      const snap = await readRoom(ref(db, `gcrown/rooms/${session.code}`));
+    try { session = JSON.parse(sessionStorage.getItem("gcrownSessionV2") || "null"); } catch {}
+    if(session && /^\d{4}$/.test(session.code) && session.playerId===authenticatedUid){
+      const snap = await readRoom(ref(db, `gcrown/v2/rooms/${session.code}`));
       const room = snap.val();
       if(room?.players?.[session.playerId] && !room.players[session.playerId].left){
         mode = "battle"; roomCode = session.code; localPlayerId = session.playerId;
         isHost = room.host === localPlayerId; listenRoom();
-      }else{ sessionStorage.removeItem("gcrownSession"); }
+      }else{ sessionStorage.removeItem("gcrownSessionV2"); }
     }
   } catch(error){ reportError(error); }
 }
@@ -52,7 +55,7 @@ function readRoom(roomRef){
   return new Promise((resolve,reject)=>onValue(roomRef,resolve,reject,{onlyOnce:true}));
 }
 function saveSession(){
-  try { sessionStorage.setItem("gcrownSession", JSON.stringify({code:roomCode,playerId:localPlayerId})); } catch {}
+  try { sessionStorage.setItem("gcrownSessionV2", JSON.stringify({code:roomCode,playerId:localPlayerId})); } catch {}
 }
 
 /* =========================
@@ -164,7 +167,7 @@ function cleanupRoom(){
   document.querySelectorAll(".tutorialTarget").forEach(el=>el.classList.remove("tutorialTarget"));
   mode = null;
   currentBattleState = null;
-  try { sessionStorage.removeItem("gcrownSession"); } catch {}
+  try { sessionStorage.removeItem("gcrownSessionV2"); } catch {}
 
   if(roomListener){
     roomListener();
@@ -1053,12 +1056,7 @@ function randomCode(){
 
 }
 
-function playerId(){
-
-  return "p_"+Math.random()
-    .toString(36)
-    .slice(2,10);
-
+function playerId(){return authenticatedUid;
 }
 
 
@@ -1071,12 +1069,12 @@ window.createRoom = ()=>roomAction(async()=>{
   const name=document.getElementById("battleName").value.trim().slice(0,12)||"Player";
   const id=playerId(), settings=readBattleSettings();
   const pos=startingPositions(4,settings.boardSize)[0];
-  const room={host:id,started:false,gameMode:battleGameMode,settings,maxActions:settings.maxActions,
+  const room={authVersion:2,slots:{s0:id},host:id,started:false,gameMode:battleGameMode,settings,maxActions:settings.maxActions,
     turn:0,currentPlayer:0,crownHolder:null,crownX:Math.floor((settings.boardSize-1)/2),crownY:Math.floor((settings.boardSize-1)/2),
     players:{[id]:{id,name,index:0,...pos,score:0,actions:0,shield:false}}};
   for(let attempt=0;attempt<20;attempt++){
     const code=randomCode();
-    const result=await runTransaction(ref(db,`gcrown/rooms/${code}`),value=>value ? undefined : room,{applyLocally:false});
+    const result=await runTransaction(ref(db,`gcrown/v2/rooms/${code}`),value=>value ? undefined : room,{applyLocally:false});
     if(!result.committed) continue;
     cleanupRoom();mode="battle";roomCode=code;localPlayerId=id;isHost=true;
     saveSession();showLobby();listenRoom();return;
@@ -1087,18 +1085,20 @@ window.joinRoom = ()=>roomAction(async()=>{
   const code=document.getElementById("joinCode").value.trim();
   if(!/^\d{4}$/.test(code)){toast("4자리 방 코드를 입력하세요.");return;}
   const name=document.getElementById("battleName").value.trim().slice(0,12)||"Player", id=playerId();
-  const initial=await readRoom(ref(db,`gcrown/rooms/${code}`));
+  const initial=await readRoom(ref(db,`gcrown/v2/rooms/${code}`));
   if(!initial.exists()){toast("방을 찾을 수 없습니다.");return;}
   let reason="방을 찾을 수 없습니다.";
-  const result=await runTransaction(ref(db,`gcrown/rooms/${code}`),room=>{
+  const result=await runTransaction(ref(db,`gcrown/v2/rooms/${code}`),room=>{
     // A transaction may start with an empty local cache even after a one-time read.
     // Returning null lets Firebase compare with the server and retry with fresh data.
     if(!room) return null;
     if(room.started){reason="이미 시작된 게임입니다.";return;}
     const players=Object.values(room.players||{});
-    if(players.length>=4){reason="방이 가득 찼습니다.";return;}
+    if(room.players?.[id]){reason="동일 계정은 이미 참가했습니다.";return;}
+    const seat=["s0","s1","s2","s3"].find(key=>!room.slots?.[key]);
+    if(!seat||players.length>=4){reason="방이 가득 찼습니다.";return;}
     const index=players.length,pos=startingPositions(4,normalizeSettings(room.settings).boardSize)[index];
-    room.players[id]={id,name,index,...pos,score:0,actions:0,shield:false};return room;
+    room.players[id]={id,name,index,...pos,score:0,actions:0,shield:false};room.slots[seat]=id;return room;
   },{applyLocally:false});
   if(!result.committed || !result.snapshot.val()?.players?.[id]){toast(reason);return;}
   cleanupRoom();mode="battle";roomCode=code;localPlayerId=id;isHost=false;
@@ -1129,7 +1129,7 @@ function listenRoom(){
 
   roomListener =
     onValue(
-      ref(db,`gcrown/rooms/${roomCode}`),
+      ref(db,`gcrown/v2/rooms/${roomCode}`),
       snap=>{
 
         if(!snap.exists()){
@@ -1257,7 +1257,7 @@ function updateLobbyButtons(){
 
 
 window.startBattle = ()=>roomAction(async()=>{
-  const result=await runTransaction(ref(db,`gcrown/rooms/${roomCode}`),room=>{
+  const result=await runTransaction(ref(db,`gcrown/v2/rooms/${roomCode}`),room=>{
     if(!room || room.host!==localPlayerId || room.started) return;
     const players=Object.values(room.players||{}).sort((a,b)=>a.index-b.index);
     if(players.length<2) return;
@@ -1299,7 +1299,7 @@ async function battleMove(dx,dy,pass=false){
   try {
 
   const roomRef =
-    ref(db,`gcrown/rooms/${roomCode}`);
+    ref(db,`gcrown/v2/rooms/${roomCode}`);
 
   await runTransaction(
     roomRef,
@@ -1508,13 +1508,13 @@ window.leaveRoom = async ()=>{
     busy=true;
     try {
       const id=localPlayerId;
-      await runTransaction(ref(db,`gcrown/rooms/${roomCode}`),room=>{
+      await runTransaction(ref(db,`gcrown/v2/rooms/${roomCode}`),room=>{
         if(!room?.players?.[id]) return;
         if(!room.started){
           delete room.players[id];
+          if(room.slots)for(const key of Object.keys(room.slots))if(room.slots[key]===id)delete room.slots[key];
           const players=Object.values(room.players).sort((a,b)=>a.index-b.index);
           if(!players.length) return null;
-          players.forEach((p,i)=>p.index=i);
           if(room.host===id) room.host=players[0].id;
         }else{
           const p=room.players[id];p.left=true;p.actions=room.maxActions;
