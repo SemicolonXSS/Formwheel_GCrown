@@ -18,6 +18,43 @@
 <meta name="description" content="보드 위에서 왕관을 차지하기 위해 경쟁하는 전략 게임.">
 <link rel="canonical" href="https://semicolonxss.github.io/Formwheel_GCrown/">
 <meta property="og:url" content="https://semicolonxss.github.io/Formwheel_GCrown/">
+<style id="fw-arcade-polish-20261228">
+/* Default arcade design only. Equipped Formwheel themes, app state and game rules are unchanged. */
+body:not([data-fw-global-theme]){--arc-bg:#fcf6e8;--arc-panel:#fffdf7;--arc-inset:#f3e9d0;--arc-line:#e0c99e;--arc-text:#30250e;--arc-muted:#695936;--arc-accent:#986014;--arc-action-text:#fffdfa;--arc-soft:#fff1cc;--arc-danger:#a32e2a;background-color:var(--arc-bg);background-image:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--arc-accent) 12%,transparent),transparent 42%),radial-gradient(ellipse at 95% 7%,color-mix(in srgb,var(--arc-accent) 8%,transparent),transparent 32%);color:var(--arc-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",system-ui,sans-serif;font-kerning:normal}
+body:not([data-fw-global-theme]) :is(.card,.panel,.menu-card,.mode-card){min-width:0;border:1px solid var(--arc-line);border-radius:20px;background-color:var(--arc-panel);color:var(--arc-text);box-shadow:0 12px 34px #00000016}
+body:not([data-fw-global-theme]) :is(h1,h2,h3){letter-spacing:-.04em;line-height:1.22;overflow-wrap:anywhere}
+body:not([data-fw-global-theme]) :is(.logo,.home,.fw-footer){color:var(--arc-muted)}
+body:not([data-fw-global-theme]) :is(.home,.secondary,.smallBtn,.settingsOpen,.mode-option){background:var(--arc-inset);color:var(--arc-text);border:1px solid var(--arc-line)}
+body:not([data-fw-global-theme]) :is(.primary,button.btn.primary){background:var(--arc-accent);color:var(--arc-action-text);border:1px solid transparent;font-weight:850}
+body:not([data-fw-global-theme]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background:var(--arc-panel);color:var(--arc-text);border-color:var(--arc-line);min-width:0;max-width:100%}
+body:not([data-fw-global-theme]) :is(input,textarea)::placeholder{color:var(--arc-muted);opacity:.85}
+body:not([data-fw-global-theme]) :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--arc-accent);outline-offset:3px}
+body:not([data-fw-global-theme]) :is(button,select,input){font-variant-numeric:tabular-nums}
+body:not([data-fw-global-theme]) :is(.fw-footer){border-color:var(--arc-line)}
+body:not([data-fw-global-theme]) #seran-kit{color:#263145}
+body:not([data-fw-global-theme]) #seran-kit button{color:#263145}
+
+body:not([data-fw-global-theme]) .header{background:#fff8e9;border-color:#dec99d}
+body:not([data-fw-global-theme]) .hero h1{font-size:clamp(30px,6.5vw,48px);letter-spacing:-.06em;color:#794a0c}
+body:not([data-fw-global-theme]) :is(.hero p,.mode-card p,.mode-option span,.turn-number,.action-title,.header-title){color:var(--arc-muted)}
+body:not([data-fw-global-theme]) .mode-card{background:linear-gradient(155deg,#fffdf7,#f7ecd3);border:1px solid #d8bc83;border-top:4px solid #c09342}
+body:not([data-fw-global-theme]) .mode-card:hover{box-shadow:0 12px 29px #77470026}
+body:not([data-fw-global-theme]) .mode-option.selected{border-color:#a76b15;background:#fbedd0}
+body:not([data-fw-global-theme]) :is(.mode-option,.setting,.room-code,.player-slot.filled,.score-row,.info,.mode-badge){background:#f7ebcf;border-color:#d9bc84;color:#3a2c15}
+body:not([data-fw-global-theme]) .score-row.current{outline-color:#a76b15}
+body:not([data-fw-global-theme]) .board{background:#9f7839;border:2px solid #6d4e22;box-shadow:inset 0 0 0 2px #e5c98b}
+body:not([data-fw-global-theme]) .cell:not(.bonus):not(.defense):not(.teleport):not(.trap){background:#fff9ec;color:#2a210f}
+body:not([data-fw-global-theme]) .cell.crown-cell{box-shadow:inset 0 0 0 3px #d6a02d}
+body:not([data-fw-global-theme]) .tile-name{color:#705a30}
+body:not([data-fw-global-theme]) .move-buttons button{background:#f5ecd8;border-color:#bda376;color:#382812}
+body:not([data-fw-global-theme]) .turn-label,body:not([data-fw-global-theme]) .score{color:#79500d;font-variant-numeric:tabular-nums}
+
+@media(max-width:600px){body:not([data-fw-global-theme]) :is(.card,.panel,.menu-card,.mode-card){border-radius:16px}body:not([data-fw-global-theme]) :is(.hero h1,.intro h1){overflow-wrap:anywhere}body:not([data-fw-global-theme]) :is(.row,.actions,.toolbar){min-width:0}body:not([data-fw-global-theme]) :is(.roomcode,.room-code,.roomCode){letter-spacing:clamp(2px,1vw,5px)}}
+@media(prefers-reduced-motion:reduce){body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade){transition:none}body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade):hover{transform:none}}
+body:not([data-fw-global-theme]) #connectionStatus {overflow-wrap:anywhere;word-break:break-word}
+body:not([data-fw-global-theme]) .toast {max-width:calc(100% - 24px);white-space:normal;overflow-wrap:anywhere;text-align:center}
+body:not([data-fw-global-theme]) #crownFlyLayer{width:100%;max-width:100%;overflow:hidden}
+</style>
 </head>
 
 <body>
