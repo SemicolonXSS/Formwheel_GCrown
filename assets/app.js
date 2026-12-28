@@ -1097,7 +1097,9 @@ window.joinRoom = ()=>roomAction(async()=>{
     if(room.players?.[id]){reason="동일 계정은 이미 참가했습니다.";return;}
     const seat=["s0","s1","s2","s3"].find(key=>!room.slots?.[key]);
     if(!seat||players.length>=4){reason="방이 가득 찼습니다.";return;}
-    const index=players.length,pos=startingPositions(4,normalizeSettings(room.settings).boardSize)[index];
+    const index=[0,1,2,3].find(i=>!players.some(p=>p.index===i));
+    if(index===undefined){reason="빈 플레이어 자리가 없습니다.";return;}
+    const pos=startingPositions(4,normalizeSettings(room.settings).boardSize)[index];
     room.players[id]={id,name,index,...pos,score:0,actions:0,shield:false};room.slots[seat]=id;return room;
   },{applyLocally:false});
   if(!result.committed || !result.snapshot.val()?.players?.[id]){toast(reason);return;}
@@ -1135,7 +1137,7 @@ function listenRoom(){
         if(!snap.exists()){
 
           toast("방이 종료되었습니다.");
-          backMenu();
+          cleanupRoom();showScreen("menuScreen");
           return;
 
         }
