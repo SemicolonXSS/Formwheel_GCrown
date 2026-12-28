@@ -55,6 +55,29 @@ body:not([data-fw-global-theme]) #connectionStatus {overflow-wrap:anywhere;word-
 body:not([data-fw-global-theme]) .toast {max-width:calc(100% - 24px);white-space:normal;overflow-wrap:anywhere;text-align:center}
 body:not([data-fw-global-theme]) #crownFlyLayer{width:100%;max-width:100%;overflow:hidden}
 </style>
+<style id="fw-grid-inspired-layout-20261229">
+/* GRID-inspired project-specific play hierarchy. Layout only; default palette, modes, mechanics and records preserved. */
+body:not([data-fw-global-theme]) .wrap{max-width:1160px}
+body:not([data-fw-global-theme]) #menuScreen .hero{margin:12px 0;padding:18px 15px;border:1px solid #e0c99e;border-left:5px solid #c18e3b;border-radius:16px;text-align:left;background:#fff2cf}
+body:not([data-fw-global-theme]) #menuScreen .hero h1{font-size:clamp(31px,5vw,46px);margin:0 0 5px}
+body:not([data-fw-global-theme]) #menuScreen .hero p{margin:0}
+body:not([data-fw-global-theme]) .menu-grid{gap:12px}
+body:not([data-fw-global-theme]) .menu-grid .mode-card{min-height:0;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:55px minmax(0,1fr);gap:6px 12px;text-align:left;border-top:4px solid #c18e3b;align-items:center;align-content:center}
+body:not([data-fw-global-theme]) .mode-card .mode-icon{grid-row:1/span 2;margin:0;width:55px;height:55px;display:grid;place-items:center;border-radius:14px;background:#f3e9d0;font-size:32px}
+body:not([data-fw-global-theme]) .mode-card h2,body:not([data-fw-global-theme]) .mode-card p{margin:0}
+body:not([data-fw-global-theme]) #gameScreen .game-layout{gap:12px;grid-template-columns:minmax(0,1fr) minmax(250px,300px);margin:10px 0}
+body:not([data-fw-global-theme]) #gameScreen .board-card{padding:clamp(8px,1.7vw,18px);border-top:4px solid #c18e3b}
+body:not([data-fw-global-theme]) #gameScreen .turn-bar{padding:9px 11px;background:#f3e9d0;border-radius:12px;margin:0 0 9px;gap:8px}
+body:not([data-fw-global-theme]) #gameScreen .turn-number{font-size:12px;color:#725c38;font-variant-numeric:tabular-nums}
+body:not([data-fw-global-theme]) #gameScreen .board{width:min(100%,640px);border:1px solid #bb8e42;box-shadow:0 9px 24px #af7a2625}
+body:not([data-fw-global-theme]) #gameScreen .side-card{padding:12px}
+body:not([data-fw-global-theme]) #gameScreen .score-row{padding:9px;border-radius:10px}
+body:not([data-fw-global-theme]) #gameScreen .score-row.current{box-shadow:inset 3px 0 #b88739}
+body:not([data-fw-global-theme]) #gameScreen .action-box{background:#fff2d0;border:1px solid #e0c99e;border-radius:14px;padding:9px}
+body:not([data-fw-global-theme]) #gameScreen .move-buttons{max-width:245px;margin:auto;gap:5px}
+body:not([data-fw-global-theme]) #gameScreen .move-buttons button:not(.empty){min-height:44px}
+@media(max-width:760px){body:not([data-fw-global-theme]) .wrap{padding:10px}body:not([data-fw-global-theme]) #gameScreen .game-layout{grid-template-columns:1fr;gap:8px}body:not([data-fw-global-theme]) #gameScreen .board-card{padding:7px}body:not([data-fw-global-theme]) #gameScreen .turn-bar{padding:6px 7px}body:not([data-fw-global-theme]) #gameScreen .board{gap:3px;padding:3px}body:not([data-fw-global-theme]) #gameScreen .side-card{padding:9px}body:not([data-fw-global-theme]) #gameScreen .score-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}body:not([data-fw-global-theme]) .menu-grid .mode-card{padding:13px}}
+</style>
 </head>
 
 <body>
